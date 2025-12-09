@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Chat</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f1f1;
+            padding: 20px;
+        }
+        #chat {
+            width: 100%;
+            height: 400px;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+        }
+        #msg {
+            width: 80%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #888;
+        }
+        #sendBtn {
+            padding: 10px 20px;
+            border: none;
+            background: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #sendBtn:hover {
+            background: #45a049;
+        }
+    </style>
+
+</head>
+<body>
+
+    <h2>Firebase Real-Time Chat</h2>
+
+    <div id="chat"></div>
+
+    <input type="text" id="msg" placeholder="Xabar yozing...">
+    <button id="sendBtn" onclick="sendMessage()">Yuborish</button>
+
+
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // YOUR FIREBASE CONFIG — oʻzingiz bergan config
+        const firebaseConfig = {
+            apiKey: "AIzaSyAF028WZrDGWxT1HmZ0Uwt1A-2w_AGhJYo",
+            authDomain: "telekom-cb932.firebaseapp.com",
+            databaseURL: "https://telekom-cb932-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "telekom-cb932",
+            storageBucket: "telekom-cb932.firebasestorage.app",
+            messagingSenderId: "435397329176",
+            appId: "1:435397329176:web:ac92d95cf5e9cc52761e6d"
+        };
+
+        // Firebase ishga tushirish
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Xabar yuborish funksiyasi
+        function sendMessage() {
+            const msgInput = document.getElementById("msg");
+            const text = msgInput.value.trim();
+
+            if (text === "") return;
+
+            db.ref("messages").push({
+                message: text,
+                time: Date.now()
+            });
+
+            msgInput.value = "";
+        }
+
+        // Real-time xabarlarni o‘qish
+        db.ref("messages").on("value", snapshot => {
+            const data = snapshot.val();
+            const chatBox = document.getElementById("chat");
+
+            chatBox.innerHTML = "";
+
+            for (let id in data) {
+                const msg = data[id].message;
+                chatBox.innerHTML += `<p>${msg}</p>`;
+            }
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    </script>
+
+</body>
+</html>
